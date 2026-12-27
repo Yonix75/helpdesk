@@ -1,0 +1,21 @@
+name: ci
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pytest==8.3.3
+      - run: python -m pytest -q
+      - run: docker build -t helpdesk:ci .
+      - name: Scan de sécurité
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 image --severity CRITICAL --ignore-unfixed --exit-code 1 helpdesk:ci
+      - name: Publier l'image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          IMG=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr A-Z a-z):${GITHUB_SHA}
+          docker tag helpdesk:ci $IMG && docker push $IMG

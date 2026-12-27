@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: helpdesk}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: helpdesk}}
+  template:
+    metadata: {labels: {app: helpdesk}}
+    spec:
+      containers:
+        - name: helpdesk
+          image: helpdesk:local
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}}
+          livenessProbe: {httpGet: {path: /health, port: 8000}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: helpdesk}
+spec:
+  selector: {app: helpdesk}
+  ports: [{port: 80, targetPort: 8000}]
