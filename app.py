@@ -3,7 +3,7 @@ from flask import Flask, request, render_template_string, Response
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
-DB = os.getenv("DB_PATH", "tickets.db")
+DB = os.getenv("DB_PATH", "tickets.db") 
 SOLUTIONS = {
     "password": ("Mot de passe oublié", ["Ouvrez le portail de réinitialisation.", "Validez avec votre téléphone.", "Choisissez un nouveau mot de passe."]),
     "vpn": ("VPN ne se connecte pas", ["Vérifiez votre accès internet.", "Redémarrez le client VPN.", "Reconnectez-vous avec la double authentification."]),
